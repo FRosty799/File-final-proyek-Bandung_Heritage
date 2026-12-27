@@ -39,8 +39,24 @@ REFERENCES_DIR = BASE_DIR / "references"
 
 load_dotenv(BASE_DIR / ".env")
 
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-TAVILY_API_KEY = os.getenv("TAVILY_API_KEY")
+def get_secret(key: str) -> str | None:
+    val = os.getenv(key)
+    if val:
+        return val
+    try:
+        if key in st.secrets:
+            val = str(st.secrets[key])
+            os.environ[key] = val
+            return val
+    except Exception:
+        pass
+    return None
+
+GEMINI_API_KEY = get_secret("GEMINI_API_KEY")
+TAVILY_API_KEY = get_secret("TAVILY_API_KEY")
+
+#GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+#TAVILY_API_KEY = os.getenv("TAVILY_API_KEY")
 
 MODEL_NAME = "gemini-3.5-flash-lite"
 
